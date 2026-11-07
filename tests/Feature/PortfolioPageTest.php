@@ -47,6 +47,17 @@ class PortfolioPageTest extends TestCase
         }
     }
 
+    public function test_homepage_loads_local_jquery_before_the_portfolio_app(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+        $jqueryPosition = strpos($html, 'js/jquery-3.5.1.min.js?v=');
+        $appPosition = strpos($html, 'js/new/app.js?v=');
+
+        $this->assertNotFalse($jqueryPosition);
+        $this->assertNotFalse($appPosition);
+        $this->assertLessThan($appPosition, $jqueryPosition);
+    }
+
     public function test_education_and_skills_metadata_identifies_the_portfolio(): void
     {
         foreach (['education', 'skills'] as $page) {

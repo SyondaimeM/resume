@@ -44,6 +44,10 @@ class PortfolioAdminTest extends TestCase
             $this->get('/admin/'.$kind.'/create')->assertOk();
         }
         $this->get('/admin/portfolio')->assertOk();
+        $this->get('/admin/experience')
+            ->assertOk()
+            ->assertSee('chart.js@2.9.4')
+            ->assertDontSee('chart.js@3.9.1');
     }
 
     public function test_adding_editing_hiding_and_deleting_experience_updates_public_page(): void
