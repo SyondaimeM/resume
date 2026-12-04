@@ -10,6 +10,8 @@ class PortfolioProject extends Model
 {
     use BelongsToPortfolio;
 
+    protected $table = 'portfolio_projects';
+
     protected $fillable = [
         'title', 'slug', 'description', 'technologies', 'project_url', 'github_url',
         'thumbnail', 'display_order', 'is_featured',

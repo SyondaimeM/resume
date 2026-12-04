@@ -159,6 +159,10 @@
                         <span class="menu-title">Dashboard</span>
                     </a>
                 </li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('admin.portfolios.index') }}"><i class="mdi mdi-briefcase-outline menu-icon"></i><span class="menu-title">Portfolios</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('admin.portfolios.templates') }}"><i class="mdi mdi-view-dashboard-outline menu-icon"></i><span class="menu-title">Templates</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('admin.portfolios.documents') }}"><i class="mdi mdi-file-pdf-box menu-icon"></i><span class="menu-title">Documents</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ route('admin.portfolios.analytics') }}"><i class="mdi mdi-chart-line menu-icon"></i><span class="menu-title">Analytics</span></a></li>
                 <li class="nav-item">
                     <a class="nav-link" href="/admin/experience">
                         <i class="mdi mdi-book-multiple menu-icon"></i>
@@ -179,6 +183,7 @@
                 </li>
                 <li class="nav-item"><a class="nav-link" href="/admin/project"><i class="mdi mdi-folder menu-icon"></i><span class="menu-title">Projects</span></a></li>
                 <li class="nav-item"><a class="nav-link" href="/admin/portfolio"><i class="mdi mdi-account menu-icon"></i><span class="menu-title">Public profile & resume</span></a></li>
+                <li class="nav-item"><a class="nav-link" href="/admin/profile"><i class="mdi mdi-cog-outline menu-icon"></i><span class="menu-title">Settings</span></a></li>
             </ul>
         </nav>
         <!-- partial -->

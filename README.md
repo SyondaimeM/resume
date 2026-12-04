@@ -25,6 +25,7 @@ over a newer release. Deploy committed code and assets from the same revision:
 git pull --ff-only origin main
 composer install --no-dev --prefer-dist --optimize-autoloader
 php artisan migrate --force
+php artisan portfolio:sync-templates
 php artisan view:clear
 php artisan config:cache
 php artisan queue:restart
@@ -56,6 +57,7 @@ Set `APP_URL` and the database connection in `.env`, then run:
 
 ```sh
 php artisan migrate
+php artisan portfolio:sync-templates
 php artisan serve
 ```
 
@@ -159,6 +161,81 @@ The bundled portrait at `public/images/Portrait/pp.jpg` is the same asset served
 by the live site. It is used when the profile's `photo_path` is empty; a configured
 profile photo still takes precedence.
 
+## Additional portfolios
+
+The original homepage, its existing content editor, and the bundled primary PDF
+remain in place. Additional portfolios are managed separately at
+`/admin/portfolios`; only the first provisioned account can manage them.
+Registration remains disabled and all administration uses the existing Laravel
+session guard, CSRF middleware, and portfolio authorization policy.
+
+Each additional portfolio has its own slug, optional custom domain, status,
+template/theme, SEO metadata, profile positioning, employment history, skills,
+projects, education, certifications, analytics, and private PDF. The database
+uses the `portfolio_*` tables from the portfolio-management migration; the old
+primary content tables are not replaced or rewritten. Public slug pages only
+resolve published portfolios. Unpublished and archived slugs return 404.
+
+Create a draft from **Portfolios → Create portfolio**, fill the profile and
+content, and save explicitly. Content collections are JSON arrays in the admin
+form; each row is validated before its portfolio-specific relation is replaced.
+Use the examples shown beside each field. Project URLs must use HTTP or HTTPS.
+Name, email, phone, location, LinkedIn, and GitHub identity details follow the
+existing owner profile; professional title and summary remain independent.
+Preview is authenticated and marked `noindex`. A portfolio can be published
+only after it has a professional title and an active PDF. Publish/unpublish,
+archive, duplicate, and delete actions are available from the portfolio list.
+Duplicating copies content and local images, creates a new slug, generates a
+separate PDF, and intentionally does not copy analytics or document records.
+
+Each portfolio can upload a PDF (10 MB maximum) or generate an A4 PDF from its
+own content. Generated PDFs use the bundled `SimplePdf` writer, with wrapping,
+page breaks, and clickable email/website/profile links; no PDF package is
+required. Documents are stored on Laravel's private `local` disk below
+`storage/app/portfolios/`, never under the public storage symlink. Public
+downloads are available at `/{slug}/resume.pdf`; the primary resume URL remains
+unchanged. Admins can preview, download, regenerate, replace, or remove a
+portfolio's active document. Removing the active PDF automatically returns a
+published portfolio to draft.
+
+The template registry is `config/portfolio_templates.php`. It currently
+registers **Minimal Professional**, **Modern Developer**, and **Executive
+Professional**, rendered by the corresponding views in
+`resources/views/portfolio/templates/`. Shared page structure lives under
+`resources/views/portfolio/partials/`; theme colors, font, light/dark mode,
+header layout, section order/visibility, social/photo visibility, and CTA text
+are per portfolio. To add a template:
+
+1. Add a unique slug, display name, description, and safe default configuration
+   under `templates` in `config/portfolio_templates.php`.
+2. Add `resources/views/portfolio/templates/<slug>.blade.php`, extending
+   `portfolio.layout` and including the shared hero, navigation, and sections
+   where appropriate.
+3. Add template-specific styles to the shared layout or a dedicated local asset.
+   Keep public output escaped and do not hardcode resume content into a template.
+4. Run `php artisan portfolio:sync-templates`; then select the template in each
+   portfolio's editor.
+
+For a custom domain, set the hostname (no scheme or path) in the editor, point
+its DNS and HTTPS web-server virtual host at this application, and publish the
+portfolio. The domain is unique and serves the same published portfolio at `/`
+and `/resume.pdf`; unrelated paths return 404. Slug routes continue to work.
+Set the application's canonical HTTPS `APP_URL` and configure trusted proxies
+before deployment.
+
+Analytics are portfolio-scoped and include page views, daily unique visitors,
+PDF downloads, referral hosts, and traffic by date. Visitor values are keyed
+daily HMAC hashes of the request IP and are not reversible without the app key;
+raw IP addresses and user-agent strings are not stored. Common bots are
+filtered, page refreshes from the same visitor on the same day do not add
+another page-view event, and public page/PDF requests are rate limited. Analytics
+are not copied when duplicating a portfolio.
+
+The `public` filesystem disk stores uploaded profile and Open Graph images under
+`storage/app/public/portfolios/`. Keep both private PDF storage and public
+portfolio uploads in backups. Run `php artisan storage:link` if the deployment
+does not already have Laravel's public storage symlink.
+
 ## Contact form
 
 `POST /message` accepts `name` (up to 255 characters), `email` (a valid address
@@ -239,7 +316,7 @@ uptime monitoring is still needed. No browser telemetry is sent to third parties
 ```sh
 composer validate
 composer check-platform-reqs
-vendor/bin/phpunit --filter 'ContactMessageTest|PortfolioPageTest|PortfolioAdminTest|EmailNotificationTest' tests/Feature
+vendor/bin/phpunit --filter 'ContactMessageTest|PortfolioPageTest|PortfolioAdminTest|MultiPortfolioTest|EmailNotificationTest' tests/Feature
 node --check public/js/new/app.js
 node --check public/js/new/cursor.js
 node --check public/js/new/error-reporting.js
@@ -252,6 +329,8 @@ build. Contact tests use an in-memory SQLite database and do not modify the
 configured development database. Mail uses fakes/array transport, and system alerts
 are disabled by default in the test environment.
 
-The full suite can be run with `vendor/bin/phpunit`. Existing legacy tests
-include a database-dependent education test that does not boot Laravel; it
-needs a separate test-fixture/bootstrap update before the full suite is reliable.
+The full suite can be run with `vendor/bin/phpunit`. PHPUnit now uses an isolated
+in-memory SQLite database for unit and feature tests, so it does not require a
+running MySQL server or modify the development database. The legacy education
+and example tests use Laravel's test application and refresh their SQLite data
+between tests.

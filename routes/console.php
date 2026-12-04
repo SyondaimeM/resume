@@ -2,6 +2,7 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use App\Services\PortfolioTemplateService;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,3 +18,8 @@ use Illuminate\Support\Facades\Artisan;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('portfolio:sync-templates', function (PortfolioTemplateService $templates) {
+    $templates->sync();
+    $this->info('Portfolio templates synchronized.');
+})->purpose('Synchronize registered portfolio templates');

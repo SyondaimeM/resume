@@ -9,6 +9,8 @@ class PortfolioCertification extends Model
 {
     use BelongsToPortfolio;
 
+    protected $table = 'portfolio_certifications';
+
     protected $fillable = [
         'certification_name', 'issuing_organization', 'issue_date', 'expiration_date',
         'credential_url', 'display_order',

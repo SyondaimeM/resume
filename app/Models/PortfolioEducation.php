@@ -9,6 +9,8 @@ class PortfolioEducation extends Model
 {
     use BelongsToPortfolio;
 
+    protected $table = 'portfolio_educations';
+
     protected $fillable = ['institution', 'degree', 'field_of_study', 'start_date', 'end_date', 'description', 'display_order'];
 
     protected $casts = ['start_date' => 'date', 'end_date' => 'date'];

@@ -9,6 +9,8 @@ class PortfolioExperience extends Model
 {
     use BelongsToPortfolio;
 
+    protected $table = 'portfolio_experiences';
+
     protected $fillable = [
         'company_name', 'position', 'employment_type', 'location', 'start_date', 'end_date',
         'is_current', 'description', 'responsibilities', 'achievements', 'display_order',

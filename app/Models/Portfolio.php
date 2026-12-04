@@ -15,7 +15,7 @@ class Portfolio extends Model
 
     protected $fillable = [
         'name', 'slug', 'domain', 'template_id', 'theme_configuration',
-        'seo_title', 'seo_description', 'og_image',
+        'seo_title', 'seo_description', 'og_image', 'status', 'published_at',
     ];
 
     protected $casts = [
@@ -26,22 +26,38 @@ class Portfolio extends Model
 
     protected static function booted(): void
     {
+        static::updating(function (self $portfolio) {
+            if ($portfolio->isDirty('slug')) {
+                Cache::forget(self::cacheKey($portfolio->getOriginal('slug')));
+            }
+            if ($portfolio->isDirty('domain')) {
+                Cache::forget(self::domainCacheKey($portfolio->getOriginal('domain')));
+            }
+        });
         static::saved(function (self $portfolio) {
             self::flushCacheFor($portfolio->id);
             Cache::forget(self::cacheKey($portfolio->getOriginal('slug')));
             Cache::forget(self::domainCacheKey($portfolio->getOriginal('domain')));
             Cache::forget(self::domainCacheKey($portfolio->domain));
+            Cache::forget('portfolio.sitemap');
         });
         static::deleting(function (self $portfolio) {
             // Child rows are removed by foreign-key cascade, so delete stored files first.
             $portfolio->documents->each->delete();
             foreach (array_filter([$portfolio->og_image, $portfolio->profile?->profile_photo]) as $path) {
-                Storage::disk('public')->delete($path);
+                if (!preg_match('/^https?:\/\//i', $path)) {
+                    Storage::disk('public')->delete($path);
+                }
             }
-            $portfolio->projects->pluck('thumbnail')->filter()->each(fn ($p) => Storage::disk('public')->delete($p));
+            $portfolio->projects->pluck('thumbnail')->filter()->each(function ($path) {
+                if (!preg_match('/^https?:\/\//i', $path)) {
+                    Storage::disk('public')->delete($path);
+                }
+            });
         });
         static::deleted(function (self $portfolio) {
             self::flushCacheFor($portfolio->id, $portfolio->slug, $portfolio->domain);
+            Cache::forget('portfolio.sitemap');
         });
     }
 

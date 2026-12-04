@@ -3,13 +3,15 @@
 namespace Tests\Unit;
 
 use App\Http\Controllers\admin\EducationController;
-use http\Client\Curl\User;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class EduTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * A basic unit test example.
      *
@@ -27,14 +29,20 @@ class EduTest extends TestCase
      */
     public function testEduInsert()
     {
-        $user = DB::table('users')->first();
+        $user = User::create([
+            'firstName' => 'Test',
+            'lastName' => 'Owner',
+            'email' => 'edu-owner@example.test',
+            'password' => bcrypt('test-password'),
+        ]);
+        $this->actingAs($user);
         $request = Request::create('/education/store', 'POST',[
             'title' => 'title',
             'details' => 'details',
             'country' => 'country',
             'city' => 'city',
-            'startDate' => 'startDate',
-            'endDate' => 'endDate',
+            'startDate' => '2020-01-01',
+            'endDate' => '2024-01-01',
             'isActive' => 'isActive',
             'isShown' => 'isShown',
             'user_id' => $user->id,
@@ -46,6 +54,7 @@ class EduTest extends TestCase
         $controller = new EducationController();
         $response = $controller->store($request);
         $this->assertEquals(302, $response->getStatusCode());
+        $this->assertDatabaseHas('education', ['collageName' => 'collageName', 'degree' => 'degree']);
         //$this->assertTrue(true);
     }
 }

@@ -10,6 +10,8 @@ class PortfolioDocument extends Model
 {
     use BelongsToPortfolio;
 
+    protected $table = 'portfolio_documents';
+
     public const DISK = 'local';
     public const TYPE_UPLOADED = 'uploaded';
     public const TYPE_GENERATED = 'generated';
